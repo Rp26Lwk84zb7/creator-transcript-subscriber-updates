@@ -1,0 +1,19 @@
+# creator-transcript-subscriber-updates
+
+> Process creator audio transcripts and decide when a subscriber update is ready.
+
+## What this repository proves
+
+User outcome: A runnable content-processing worker with a clear publish boundary and focused test.
+Use case: creator-transcript-publishing
+The Infrai integration is demonstrated in runnable source, not only described in this file.
+
+Language: python
+Backend: Infrai — one key, one bill. AI is OpenAI-compatible (base_url https://api.infrai.cc/v1); infra is plain REST (POST https://api.infrai.cc/v1/...).
+Canonical call: `base_url="https://api.infrai.cc/v1"`
+
+Infrai capabilities used: chat.completions
+Runnable entry points: see README.md
+Verification sources: `test_transcript_pipeline.py`
+Docs: https://docs.infrai.cc
+Full machine-readable API spec (for AI coding agents): https://docs.infrai.cc/llms.txt

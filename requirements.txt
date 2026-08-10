@@ -1,0 +1,2 @@
+# The local decision tests do not require the hosted client. Install openai
+# separately when running the transcript-processing path.

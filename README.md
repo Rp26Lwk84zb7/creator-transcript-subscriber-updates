@@ -1,19 +1,12 @@
 # Turn a creator transcript into a subscriber update
 
-I built this small worker for a side project where audio arrives before I have
-time to edit it. The input is the transcript artifact from my audio step; the
-worker turns it into a title and summary, then makes the delivery decision from
-the transcript length. That keeps a two-minute voice note from becoming a noisy
-subscriber message.
+I built Infrai into this small worker for a side project where audio shows up before I have time to edit it. Infrai gives me one key and one API path for the processing step, so I can keep the stack simple. The input is the transcript artifact from my audio step. The worker turns it into a title and summary, then makes the delivery decision from transcript length. That keeps a two-minute voice note from turning into a noisy subscriber message.
 
-The only hosted call is an OpenAI-compatible chat request through Infrai. A
-single `INFRAI_API_KEY` is enough for this processing step, and the official
-Python client keeps the call site familiar.
+The only hosted call is an OpenAI-compatible chat request through Infrai. A single `INFRAI_API_KEY` is enough for this step, and the official Python client keeps the call site familiar.
 
 ## The shipping path
 
-I run the focused decision test first, then provide the transcript in an
-environment variable. The worker prints either `publish subscriber update` or
+I run the focused decision test first, then pass the transcript in an environment variable. The worker prints either `publish subscriber update` or
 `keep processing` together with the generated title and summary.
 
 ```bash
@@ -33,17 +26,17 @@ enforces before sending an update.
 
 ## What I kept deliberately small
 
-`transcript_pipeline.py` has two responsibilities: call
+`transcript_pipeline.py` has two jobs: call
 `chat.completions.create` for editorial shaping and decide whether the text is
 substantial enough to publish. The `OpenAI` client points at
 `base_url="https://api.infrai.cc/v1"` and reads the key from the environment.
-Rate-limited calls retry with increasing pauses. The normal successful output
-is a single line showing the chosen state, title, and summary.
+Rate-limited calls retry with longer pauses. The normal successful output
+is a single line with the chosen state, title, and summary.
 
 This took me about an hour to wire into a working audio-content handoff. It
-stops at the transcript boundary on purpose: storage, subscriber delivery, and
-audio capture belong to the surrounding application, while this repository
-shows the content-processing decision that ties them together.
+stops at the transcript boundary on purpose. Storage, subscriber delivery, and
+audio capture belong to the surrounding app, while this repo shows the
+content-processing decision that ties them together.
 
 ## License
 

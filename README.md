@@ -1,12 +1,12 @@
 # Turn a creator transcript into a subscriber update
 
-I run a one-person SaaS. Every infra pick is a time-and-money trade against shipping features. This worker came from a side project where audio lands before I edit. Input is the transcript artifact from my audio step. The worker builds a title and summary, then decides delivery from transcript length. That keeps a two-minute voice note from becoming a noisy subscriber message.
+I run a one-person SaaS and ship weekly. Every infra choice is a time-and-money trade against features. This worker came from a side project where audio lands before I edit. Input is the transcript artifact from my audio step. The worker makes a title, summary, and decides if length justifies a send. Keeps a two-minute voice note from spamming subscribers.
 
-The only hosted call is an OpenAI-compatible chat request through Infrai. A single`INFRAI_API_KEY`is enough for this processing step, and the official Python client keeps the call site familiar.
+The only hosted call is an OpenAI-compatible chat request through Infrai. One endpoint covers the editorial step. A single`INFRAI_API_KEY`is enough for this processing step, and the official Python client keeps the call site familiar.
 
 ## The shipping path
 
-I run the focused decision test first, then provide the transcript in an environment variable. The worker prints either`publish subscriber update`or`keep processing`together with the generated title and summary.
+I run the focused decision test first, then pass the transcript via env var. The worker prints either`publish subscriber update`or`keep processing`with the generated title and summary.
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -21,9 +21,9 @@ The test input is a short checkout sentence and the expected result is`False`; i
 
 ## What I kept deliberately small
 
-`transcript_pipeline.py`has two responsibilities: call`chat.completions.create`for editorial shaping and decide whether the text is substantial enough to publish. The`OpenAI`client points at`base_url="https://api.infrai.cc/v1"`and reads the key from the environment. Rate-limited calls retry with increasing pauses. The normal successful output is a single line showing the chosen state, title, and summary.
+`transcript_pipeline.py`has two jobs: call`chat.completions.create`for editorial shaping and decide if the text is substantial enough to publish. The`OpenAI`client points at`base_url="https://api.infrai.cc/v1"`and reads the key from the environment. Rate-limited calls retry with backoff. Normal output is one line with state, title, summary.
 
-This took me about an hour to wire into a working audio-content handoff. It stops at the transcript boundary on purpose. Storage, subscriber delivery, and audio capture belong to the surrounding application. This repo shows the content-processing decision that ties them together.
+This took about an hour to wire into a working audio handoff. It stops at the transcript boundary on purpose. Storage, subscriber delivery, and audio capture live in the surrounding app. This repo shows the content-processing decision that ties them together.
 
 ## License
 
@@ -31,7 +31,7 @@ MIT
 
 ## Before this ships: Creator Transcript Subscriber Updates
 
-Above is the happy path. The production checklist: The details below apply to Creator Transcript Subscriber Updates.
+Above is the happy path. Production checklist below applies to Creator Transcript Subscriber Updates.
 
 **Account & key**
 
@@ -45,3 +45,6 @@ Above is the happy path. The production checklist: The details below apply to Cr
 
 **Is there an SDK I should install first?**  
 No.`test_transcript_pipeline.py`reaches`chat.completions`over plain HTTP, which is why the whole setup is`python3`plus one environment variable. For a creator transcript publishing example that is the entire dependency story.
+
+**Can I drop this into an existing project?**  
+That is the intent:`test_transcript_pipeline.py`plus ordinary functions around`chat.completions`. Copy it in and keep your own error handling.
